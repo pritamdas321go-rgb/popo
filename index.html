@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Speedy Recovery Popo! 🐾💪</title>
+  <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Mali:ital,wght@0,500;0,700;1,400&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <style>
+    :root {
+      --bg: radial-gradient(circle at 50% 30%, #ffd6e0 0%, #ff8fa3 50%, #ff4d6d 100%);
+      --pink: #ff2d60;
+      --card-bg: #fffdfa;
+      --text: #3c2a37;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    body {
+      background: var(--bg);
+      font-family: 'Mali', cursive;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 16px 12px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .bg-item {
+      position: fixed;
+      pointer-events: none;
+      z-index: 1;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.15));
+      animation: floatMotion 5s infinite ease-in-out alternate;
+    }
+    @keyframes floatMotion {
+      0% { transform: translateY(0px) rotate(0deg); }
+      100% { transform: translateY(-16px) rotate(8deg); }
+    }
+
+    .container {
+      width: 100%;
+      max-width: 360px;
+      min-height: 560px;
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* INTERACTIVE ARCHERY GAME SCREEN */
+    #game-stage {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 24px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.25);
+      padding: 20px 16px;
+      text-align: center;
+      width: 100%;
+      border: 3px solid #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 540px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .game-arena {
+      position: relative;
+      width: 100%;
+      height: 380px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      touch-action: none;
+    }
+
+    /* Floating Target Balloon */
+    .target-balloon {
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100px;
+      height: 115px;
+      background: radial-gradient(circle at 35% 35%, #ff9ebb, #ff2d60);
+      border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+      box-shadow: 0 10px 25px rgba(255, 45, 96, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: floatBalloon 3s infinite ease-in-out alternate;
+      z-index: 5;
+    }
+    .target-balloon::after {
+      content: '';
+      position: absolute;
+      bottom: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-left: 6px solid transparent;
+      border-right: 6px solid transparent;
+      border-bottom: 8px solid #ff2d60;
+    }
+    @keyframes floatBalloon {
+      0% { transform: translate(-50%, 0) scale(1); }
+      50% { transform: translate(-30%, -10px) scale(1.05); }
+      100% { transform: translate(-70%, -5px) scale(0.98); }
+    }
+
+    /* Bow and Arrow Rig */
+    .bow-container {
+      position: absolute;
+      bottom: 25px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 140px;
+      height: 120px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+    }
+    .bow-arc {
+      position: absolute;
+      bottom: 10px;
+      width: 110px;
+      height: 45px;
+      border: 5px solid #ff4d6d;
+      border-radius: 60px 60px 0 0;
+      border-bottom: none;
+    }
+    .arrow-shaft {
+      position: absolute;
+      bottom: 20px;
+      width: 6px;
+      height: 90px;
+      background: #3c2a37;
+      border-radius: 3px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: grab;
+      touch-action: none;
+      z-index: 10;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    }
+    .arrow-head {
+      width: 0;
+      height: 0;
+      border-left: 12px solid transparent;
+      border-right: 12px solid transparent;
+      border-bottom: 18px solid var(--pink);
+      margin-top: -16px;
+    }
+    .arrow-feathers {
+      position: absolute;
+      bottom: -8px;
+      font-size: 20px;
+    }
+
+    /* REVEAL SCREEN WITH PORTRAIT FRAME */
+    #step-reveal {
+      display: none;
+      width: 100%;
+      background: var(--card-bg);
+      border-radius: 20px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.3);
+      padding: 16px;
+      border: 3px solid #ffffff;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      animation: popIn 0.5s ease;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92) translateY(12px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* Strict Vertical Portrait Frame */
+    .popo-portrait-frame {
+      width: 250px;
+      height: 350px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 4px solid #ffffff;
+      box-shadow: 0 10px 25px rgba(255, 45, 96, 0.25);
+      margin: 8px auto 14px;
+      background: #fff0f3;
+    }
+    .popo-portrait-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .gangsta-badge {
+      display: inline-block;
+      background: #3c2a37;
+      color: #f6d365;
+      font-size: 11px;
+      padding: 4px 14px;
+      border-radius: 14px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    .recovery-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 21px;
+      color: var(--pink);
+      line-height: 1.3;
+      margin-bottom: 8px;
+    }
+    .recovery-text {
+      font-size: 12.5px;
+      color: #555;
+      line-height: 1.5;
+      background: #fff5f7;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px dashed #ffd1dc;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-item" style="top: 8%; left: 4%; font-size: 30px;">🩹</div>
+  <div class="bg-item" style="top: 18%; right: 5%; font-size: 32px; animation-delay: 1.2s;">🐾</div>
+  <div class="bg-item" style="top: 38%; left: 3%; font-size: 28px; animation-delay: 2.5s;">💖</div>
+  <div class="bg-item" style="top: 60%; right: 4%; font-size: 30px; animation-delay: 0.7s;">🦴</div>
+  <div class="bg-item" style="top: 78%; left: 5%; font-size: 32px; animation-delay: 1.8s;">🐶</div>
+  <div class="bg-item" style="top: 90%; right: 6%; font-size: 28px; animation-delay: 3.1s;">✨</div>
+
+  <div class="container">
+
+    <!-- 1. BOW & ARROW TARGET GAME -->
+    <div id="game-stage">
+      <div>
+        <h2 style="font-family: 'Playfair Display', serif; font-size: 22px; color: var(--pink);">Aim for Popo's Healing! 🐾</h2>
+        <p style="font-size: 12px; color: #777; margin-top: 4px;" id="instruction-text">Pull the arrow down & release to burst the love balloon!</p>
+      </div>
+
+      <div class="game-arena" id="arena">
+        <!-- Target Balloon -->
+        <div class="target-balloon" id="balloon">
+          <span style="font-size: 32px;">💖</span>
+        </div>
+
+        <!-- Bow & Pullable Arrow -->
+        <div class="bow-container">
+          <div class="bow-arc"></div>
+          <div class="arrow-shaft" id="arrow">
+            <div class="arrow-head"></div>
+            <div class="arrow-feathers">🎀</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="font-size: 11px; color: #aaa; margin-top: 4px;">
+        👇 Pull back the arrow and let go!
+      </div>
+    </div>
+
+    <!-- 2. REVEAL SCREEN WITH PORTRAIT PHOTO -->
+    <div id="step-reveal">
+      <div class="gangsta-badge">🕶️ GANGSTA FORM COMING SOON</div>
+      
+      <!-- Portrait Dog Photo Frame -->
+      <div class="popo-portrait-frame">
+        <img src="https://files.catbox.moe/f3bn1l.jpeg" alt="Popo" />
+      </div>
+
+      <h3 class="recovery-title">Get Well Super Soon, Popo! 🐾⚡</h3>
+      
+      <div class="recovery-text">
+        Sending unlimited cuddles and speedy healing to our favorite boy Popo! 💖<br><br>
+        Rest up today champ, because very soon you’re going to be back in your full <strong>badmosh gangsta mode</strong> running the whole house again! 🐶👑🕶️
+      </div>
+
+      <div style="font-size: 11px; color: #aaa; margin-top: 10px;">
+        For Prapti & her little soldier Popo ♡
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const arrow = document.getElementById('arrow');
+    const balloon = document.getElementById('balloon');
+    let isAiming = false;
+    let startY = 0;
+    let pullDistance = 0;
+    const maxPull = 90;
+
+    function startAim(e) {
+      isAiming = true;
+      startY = e.touches ? e.touches[0].clientY : e.clientY;
+      arrow.style.transition = 'none';
+    }
+
+    function moveAim(e) {
+      if (!isAiming) return;
+      const currentY = e.touches ? e.touches[0].clientY : e.clientY;
+      const delta = currentY - startY;
+
+      if (delta > 0) {
+        pullDistance = Math.min(delta, maxPull);
+        arrow.style.transform = `translateY(${pullDistance}px) scale(${1 - pullDistance * 0.0015})`;
+      }
+    }
+
+    function releaseAim() {
+      if (!isAiming) return;
+      isAiming = false;
+
+      if (pullDistance > 35) {
+        // Shoot arrow upward to hit balloon
+        arrow.style.transition = 'transform 0.35s cubic-bezier(0.25, 1, 0.5, 1)';
+        arrow.style.transform = 'translateY(-290px)';
+
+        setTimeout(() => {
+          popBalloon();
+        }, 220);
+      } else {
+        // Snap back if not pulled enough
+        arrow.style.transition = 'transform 0.25s ease-out';
+        arrow.style.transform = 'translateY(0px)';
+      }
+      pullDistance = 0;
+    }
+
+    arrow.addEventListener('mousedown', startAim);
+    window.addEventListener('mousemove', moveAim);
+    window.addEventListener('mouseup', releaseAim);
+
+    arrow.addEventListener('touchstart', startAim, { passive: true });
+    window.addEventListener('touchmove', moveAim, { passive: true });
+    window.addEventListener('touchend', releaseAim);
+
+    function popBalloon() {
+      confetti({
+        particleCount: 90,
+        spread: 90,
+        origin: { y: 0.4 },
+        colors: ['#ff2d60', '#ff8fa3', '#ffd6e0', '#ffffff', '#f6d365']
+      });
+
+      document.getElementById('game-stage').style.display = 'none';
+      document.getElementById('step-reveal').style.display = 'flex';
+    }
+  </script>
+</body>
+</html>
